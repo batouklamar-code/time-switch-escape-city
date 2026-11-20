@@ -118,18 +118,31 @@ void drawCenteredTextX(float boxX, float boxWidth,
 
 // Texture Loading Function (From Dr.'s Lab 6)
 GLuint LoadTexture(const char * filename, int width, int height) {
-    GLuint texture;
+    GLuint texture = 0;
     unsigned char * data;
     FILE * file;
     file = fopen(filename, "rb");
     if (file == NULL) {
-        cout << "Unable to open the image file" << endl;
-        exit(0);
+        cout << "Warning: Unable to open image file (" << filename << "), using fallback graphics." << endl;
+        return 0;
+    }
+
+    // Skip standard 54-byte BMP header if present
+    fseek(file, 0, SEEK_END);
+    long fileSize = ftell(file);
+    rewind(file);
+    long pixelBytes = (long)width * height * 3;
+    if (fileSize >= 54 + pixelBytes) {
+        fseek(file, 54, SEEK_SET);
     }
     
     // allocate memory
-    data = (unsigned char *)malloc(width * height * 3);
-    fread(data, width * height * 3, 1, file);
+    data = (unsigned char *)malloc(pixelBytes);
+    if (data == NULL) {
+        fclose(file);
+        return 0;
+    }
+    fread(data, pixelBytes, 1, file);
     fclose(file);
     
     // fix colors (BMP format)
@@ -161,16 +174,16 @@ GLuint LoadTexture(const char * filename, int width, int height) {
 // load all textures used in project
 void loadMyTextures() {
     // Load 1940s Hardware Bug (Moth)
-    bugTexture = LoadTexture("/Users/danabamaga/Desktop/Project/m1.bmp", 480, 415);
+    bugTexture = LoadTexture("m1.bmp", 480, 415);
     // Load 2020s Malware (Petya Skull)
-    virusTexture = LoadTexture("/Users/danabamaga/Desktop/Project/m2.bmp", 1280, 1280);
-    introBgTexture = LoadTexture("/Users/danabamaga/Desktop/Project/intro_bg.bmp", 800, 600);
+    virusTexture = LoadTexture("m2.bmp", 1280, 1280);
+    introBgTexture = LoadTexture("intro_bg.bmp", 800, 600);
 }
 
 // play sound depending on OS
 void playSound(string fileName) {
 #ifdef __APPLE__
-    string command = "afplay \"" + fileName + "\" &";
+    string command = "afplay \"" + fileName + "\" >/dev/null 2>&1 &";
     system(command.c_str());
 #else
     string command = "start \"\" \"" + fileName + "\"";
@@ -184,18 +197,18 @@ void playSceneSound() {
 
         if (currentScene == 0) {
             if (!introSoundPlayed) {
-                playSound("/Users/danabamaga/Desktop/Project/intro.wav");
+                playSound("intro.wav");
                 introSoundPlayed = true;
             }
         }
         else if (currentScene == 1) {
-            playSound("/Users/danabamaga/Desktop/Project/past.wav");
+            playSound("past.wav");
         }
         else if (currentScene == 2) {
-            playSound("/Users/danabamaga/Desktop/Project/present.wav");
+            playSound("present.wav");
         }
         else if (currentScene == 3) {
-            playSound("/Users/danabamaga/Desktop/Project/future.wav");
+            playSound("future.wav");
         }
         
 
@@ -223,6 +236,11 @@ void drawPlayer() {
 
 // draw textured background
 void drawBackground(GLuint texture) {
+    if (texture == 0) {
+        MySquare(0, 0, 800, 600, 0.15f, 0.12f, 0.28f);
+        return;
+    }
+
     glEnable(GL_TEXTURE_2D);
     glBindTexture(GL_TEXTURE_2D, texture);
 
@@ -300,19 +318,23 @@ void drawPast() {
     glTranslatef(400.0f, 250.0f, 0.0f);
     glRotatef(45.0f, 0.0f, 0.0f, 1.0f); // we used rotation here
     
-    glEnable(GL_TEXTURE_2D);
-    glBindTexture(GL_TEXTURE_2D, bugTexture);
-    
-    glColor3f(1.0f, 1.0f, 1.0f);
-    
-    glBegin(GL_QUADS);
-        glTexCoord2f(0.0f, 0.0f); glVertex2f(-45, -45);
-        glTexCoord2f(1.0f, 0.0f); glVertex2f(45, -45);
-        glTexCoord2f(1.0f, 1.0f); glVertex2f(45, 45);
-        glTexCoord2f(0.0f, 1.0f); glVertex2f(-45, 45);
-    glEnd();
-    
-    glDisable(GL_TEXTURE_2D);
+    if (bugTexture != 0) {
+        glEnable(GL_TEXTURE_2D);
+        glBindTexture(GL_TEXTURE_2D, bugTexture);
+        
+        glColor3f(1.0f, 1.0f, 1.0f);
+        
+        glBegin(GL_QUADS);
+            glTexCoord2f(0.0f, 0.0f); glVertex2f(-45, -45);
+            glTexCoord2f(1.0f, 0.0f); glVertex2f(45, -45);
+            glTexCoord2f(1.0f, 1.0f); glVertex2f(45, 45);
+            glTexCoord2f(0.0f, 1.0f); glVertex2f(-45, 45);
+        glEnd();
+        
+        glDisable(GL_TEXTURE_2D);
+    } else {
+        MySquare(-45, -45, 90, 90, 0.45f, 0.25f, 0.1f);
+    }
     glPopMatrix();
     
     drawPunchCard(700, 50); // Goal
@@ -347,16 +369,20 @@ void drawPresent() {
     drawServerRack(420, 50);
     
     // --- Enemy: Malware (Raised Position) ---
-    glEnable(GL_TEXTURE_2D);
-    glBindTexture(GL_TEXTURE_2D, virusTexture);
-    glColor3f(1.0f, 1.0f, 1.0f);
-    glBegin(GL_QUADS);
-        glTexCoord2f(0.0f, 0.0f); glVertex2f(380, 330); // Raised Y from 230 to 330
-        glTexCoord2f(1.0f, 0.0f); glVertex2f(480, 330);
-        glTexCoord2f(1.0f, 1.0f); glVertex2f(480, 430);
-        glTexCoord2f(0.0f, 1.0f); glVertex2f(380, 430);
-    glEnd();
-    glDisable(GL_TEXTURE_2D);
+    if (virusTexture != 0) {
+        glEnable(GL_TEXTURE_2D);
+        glBindTexture(GL_TEXTURE_2D, virusTexture);
+        glColor3f(1.0f, 1.0f, 1.0f);
+        glBegin(GL_QUADS);
+            glTexCoord2f(0.0f, 0.0f); glVertex2f(380, 330); // Raised Y from 230 to 330
+            glTexCoord2f(1.0f, 0.0f); glVertex2f(480, 330);
+            glTexCoord2f(1.0f, 1.0f); glVertex2f(480, 430);
+            glTexCoord2f(0.0f, 1.0f); glVertex2f(380, 430);
+        glEnd();
+        glDisable(GL_TEXTURE_2D);
+    } else {
+        MySquare(380, 330, 100, 100, 0.75f, 0.1f, 0.1f);
+    }
 
     // --- Goal: Cloud (Rectangular with Black Line) ---
     // The Light Blue Rectangle
@@ -426,39 +452,39 @@ void checkCollisions() {
     if (currentScene == 1) {
         // Hit Bug
         if (playerX > 350 && playerX < 450 && playerY > 200 && playerY < 300) {
-            playSound("/Users/danabamaga/Desktop/Project/lose.wav");
+            playSound("lose.wav");
             popupStatus = 1;}
         // Reach Punch Card
         if (playerX > 680 && playerY < 150){
-            playSound("/Users/danabamaga/Desktop/Project/success.wav");
+            playSound("success.wav");
             popupStatus = 2;}
     }
     else if (currentScene == 2) {
             // Hit Virus (New Raised Coordinates)
             if (playerX > 380 && playerX < 480 && playerY > 330 && playerY < 430) {
-                playSound("/Users/danabamaga/Desktop/Project/lose.wav");
+                playSound("lose.wav");
                 popupStatus = 1;
             }
             // Reach Cloud (New Rectangle Coordinates)
             if (playerX > 680 && playerX < 780 && playerY > 350 && playerY < 470) {
-                playSound("/Users/danabamaga/Desktop/Project/success.wav");
+                playSound("success.wav");
                 popupStatus = 2;
             }
         }
     else if (currentScene == 3) {
             // Door A (Wrong)
             if (playerX > 180 && playerX < 280 && playerY > 230 && playerY < 370) {
-                playSound("/Users/danabamaga/Desktop/Project/lose.wav");
+                playSound("lose.wav");
                 popupStatus = 1; // System Failure!
             }
             // Door B (Wrong)
             if (playerX > 380 && playerX < 480 && playerY > 230 && playerY < 370) {
-                playSound("/Users/danabamaga/Desktop/Project/lose.wav");
+                playSound("lose.wav");
                 popupStatus = 1; // System Failure!
             }
             // Door C (Correct - Neural Networks!)
             if (playerX > 580 && playerX < 680 && playerY > 230 && playerY < 370) {
-                playSound("/Users/danabamaga/Desktop/Project/success.wav");
+                playSound("success.wav");
                 popupStatus = 2; // Mission Success!
             }
         }
@@ -488,7 +514,7 @@ void checkCollisions() {
                 if (key == 13) { // Enter key
                     if (popupStatus == 2) currentScene++;
                     if(currentScene == 4){
-                        playSound("/Users/danabamaga/Desktop/Project/win.wav");
+                        playSound("win.wav");
                     }
                     playerX = 50.0f; playerY = 50.0f;
                     popupStatus = 0;
@@ -516,3 +542,44 @@ void checkCollisions() {
             switch(currentScene) {
                     
                 case 0: drawIntro(); break;
+                case 1: drawPast(); break;
+                case 2: drawPresent(); break;
+                case 3: drawFuture(); break;
+                case 4: drawEnd(); break;
+            }
+
+            if (popupStatus == 1) {
+                MySquare(200, 260, 400, 80, 0.8f, 0.1f, 0.1f);
+                drawCenteredTextX(200, 400, 295, "SYSTEM FAILURE! Press ENTER to Retry.", 1.0f, 1.0f, 1.0f);
+            }
+            else if (popupStatus == 2) {
+                MySquare(200, 260, 400, 80, 0.1f, 0.7f, 0.2f);
+                drawCenteredTextX(200, 400, 295, "MISSION SUCCESS! Press ENTER to Advance.", 1.0f, 1.0f, 1.0f);
+            }
+
+            glutSwapBuffers();
+        }
+
+        void init() {
+            glMatrixMode(GL_PROJECTION);
+            glLoadIdentity();
+            gluOrtho2D(0.0, 800.0, 0.0, 600.0);
+            glMatrixMode(GL_MODELVIEW);
+        }
+
+        int main(int argc, char** argv) {
+            glutInit(&argc, argv);
+            glutInitDisplayMode(GLUT_DOUBLE | GLUT_RGB);
+            glutInitWindowSize(800, 600);
+            glutCreateWindow("Time-Switch Escape City");
+
+            init();
+            loadMyTextures();
+
+            glutDisplayFunc(display);
+            glutSpecialFunc(specialKeys);
+            glutKeyboardFunc(keyboard);
+
+            glutMainLoop();
+            return 0;
+        }
