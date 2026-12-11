@@ -164,7 +164,7 @@ void loadMyTextures() {
     // Load 1940s Hardware Bug (Moth)
     bugTexture = LoadTexture("assets/m1.bmp", 480, 415);
     // Load 2020s Malware (Petya Skull)
-    virusTexture = LoadTexture("assets/m2.bmp", 1280, 1280);
+    virusTexture = LoadTexture("assets/m2.bmp", 640, 640);
     introBgTexture = LoadTexture("assets/intro_bg.bmp", 800, 600);
 }
 
