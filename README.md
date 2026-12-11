@@ -1,48 +1,69 @@
-# Time-Switch Escape City: Computing Evolution
+# Time-Switch Escape City 🕹️
 
-**Time-Switch Escape City** is an interactive 2D educational puzzle game built in **C++** using **OpenGL** and **GLUT**[cite: 4, 7]. Players travel across key eras of computing history—from 1940s mainframes to 2020s cloud data centers and a 2050s AI-driven future—solving era-specific challenges and avoiding obstacles to escape[cite: 4, 5, 13].
+A 2D puzzle game built with **C++ and OpenGL (GLUT)**. The player travels through the history of computing (the 1940s, the 2020s and the future), avoids enemies and solves a challenge in each era to unlock the next one.
 
-Developed by **Team LuminaX** for **CS2206 - Computer Graphics** at **Umm Al-Qura University**.
+Team project for the **Computer Graphics (CS2206)** course at Umm Al-Qura University, by **Team LuminaX**.
 
----
+![Intro screen](screenshots/1-intro.png)
 
-## 🎮 Gameplay & Stages
+🎥 [Watch the gameplay video](https://drive.google.com/file/d/1PjIjdV7TgcHg2u7zCIp3ahORsMSVfQcG/view?usp=sharing)
 
-Players navigate through five distinct scenes managed via state transitions (`currentScene`), receiving real-time audio and visual feedback (`MISSION SUCCESS!` / `SYSTEM FAILURE!`)[cite: 7, 14]:
+## The game
 
-1. **Intro Scene:** Features a pixel-art cityscape, game title, instructions, and introductory background audio[cite: 5, 10].
-2. **Stage 1 — The Past (1940s Mainframe Era):** Navigate early mainframe structures to deliver a **punch card** while avoiding a literal **hardware bug** (moth obstacle)[cite: 5, 11].
-3. **Stage 2 — The Present (2020s Data Center Era):** Traverse modern server racks to upload data to the **Cloud** while evading **malware** obstacles[cite: 5, 12].
-4. **Stage 3 — The Future (2050s AI Era):** Solve an Artificial Intelligence challenge by guiding the character to the door corresponding to the correct answer (*Neural Networks*)[cite: 13].
-5. **Ending Scene:** Displays the final `"YOU ESCAPED!"` completion screen upon conquering all eras[cite: 5, 15].
+| Era | Mission | Enemy |
+|---|---|---|
+| **The Past (1940s)** | Deliver the punch card to the mainframe | The original hardware "bug" (a moth) |
+| **The Present (2020s)** | Upload data to the cloud | Malware (Petya skull) |
+| **The Future (2050s)** | Answer an AI question by walking through the right door | Wrong answers |
 
----
+Each action gives instant feedback: a green **MISSION SUCCESS** or a red **SYSTEM FAILURE** popup, each with its own sound.
 
-## 🕹️ Controls
+| Past (1940s) | Present (2020s) | Future gate |
+|---|---|---|
+| ![](screenshots/2-past-1940s.png) | ![](screenshots/3-present-2020s.png) | ![](screenshots/4-future-ai-gate.png) |
+
+| Mission success | System failure | Ending |
+|---|---|---|
+| ![](screenshots/5-mission-success.png) | ![](screenshots/6-system-failure.png) | ![](screenshots/7-escaped.png) |
+
+## Controls
 
 | Key | Action |
-| :--- | :--- |
-| **Arrow Keys** (`↑` `↓` `←` `→`) | Move the player character across the scene[cite: 5, 7] |
-| **ENTER** | Start the game, advance to the next stage, or retry after a failure[cite: 5, 7] |
+|---|---|
+| **Enter** | Start the game / continue after a popup |
+| **Arrow keys** | Move the player |
 
----
+## Graphics techniques used
 
-## 🛠️ Technical Highlights & Graphics Concepts
+- **Primitives:** every object (mainframes, server racks, punch card, doors, player) is drawn with `GL_QUADS` and `GL_LINES`
+- **Transformations:** translation, **rotation** (the moth enemy) and **scaling** (the server racks)
+- **Texture mapping:** BMP images loaded and mapped onto shapes (intro background, moth, malware)
+- **Collision detection** between the player, enemies and goals
+- **Keyboard input** with `glutKeyboardFunc` and `glutSpecialFunc`
+- **Scene management** with a simple state machine (`currentScene`)
+- **Sound effects** for each scene, success and failure
 
-* **Language & Libraries:** C++, OpenGL, GLUT[cite: 7]
-* **2D Geometric Transformations:**
-  * **Translation:** Real-time player movement and object positioning[cite: 8].
-  * **Scaling:** Proportional resizing of scene elements (such as server racks and obstacles)[cite: 8, 12].
-  * **Rotation:** Visual orientation adjustments for graphical elements[cite: 8].
-* **Texture Mapping:** Custom `.bmp` textures applied to backgrounds, obstacles, doors, and environmental assets for a pixel-art-inspired aesthetic[cite: 4, 8].
-* **Collision Detection:** Bounding checks that trigger win/loss states and popup banners upon reaching targets or hitting hazards[cite: 5, 8, 14].
-* **Audio Integration:** Automated background voiceover and event-driven sound effects (integrated via `afplay` on macOS)[cite: 8, 17].
+![Game flow](docs/game-flow.png)
 
----
+## Run it (macOS)
 
-## 🚀 Getting Started
+1. Open the project in Xcode, or compile from the terminal:
+   ```bash
+   clang++ src/main.cpp -framework OpenGL -framework GLUT -o time-switch
+   ./time-switch
+   ```
+2. Put the `.bmp` and `.wav` files in the `assets` folder (see `assets/README.md`) and run the game from the project root.
 
-### Prerequisites
-* A C++ compiler (`g++` or `clang++`)[cite: 7]
-* **OpenGL** and **GLUT** (or FreeGLUT) libraries installed[cite: 4, 7]
-* *Note:* Audio playback currently utilizes macOS's built-in `afplay` utility. If compiling on Windows or Linux, update the audio system calls accordingly (e.g., `PlaySound` on Windows or `aplay`/`mpg123` on Linux).
+## My part (Lamar Batouk)
+
+- Designed and built the **Past scene (1940s)**
+- Developed the **puzzle logic and gameplay mechanics**
+- Implemented **player interaction and collision detection**
+- Applied **translation** transformations
+- Worked on the report and the presentation
+
+## Team LuminaX
+
+Dana Bamaga (team leader), Lamar Batouk, Farah Aljuaid, Ghala Alsharif, Haya Alnefaie
+
+Supervised by Dr. Omniah H. Nagoor.
