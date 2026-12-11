@@ -52,7 +52,7 @@ Each action gives instant feedback: a green **MISSION SUCCESS** or a red **SYSTE
    clang++ src/main.cpp -framework OpenGL -framework GLUT -o time-switch
    ./time-switch
    ```
-2. Put the `.bmp` and `.wav` files in the `assets` folder (see `assets/README.md`) and run the game from the project root.
+2. The images and sounds are already in the `assets` folder (see `assets/README.md`). Run the game from the project root so it can find them.
 
 ## My part (Lamar Batouk)
 
